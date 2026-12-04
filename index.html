@@ -431,5 +431,102 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 S=fresh('m');setTab('m');render();
 })();
 </script>
+<!-- ===== Live check (calls /api/check on Vercel) ===== -->
+<section id="live-check" style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #CBD6D0;border-radius:16px;font-family:Verdana,system-ui,sans-serif;">
+  <div style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#003262;margin-bottom:6px;">LIVE MODE · AI CHECK (BACKEND)</div>
+  <h2 style="margin:0 0 6px;font-size:22px;color:#15201C;">Check a message</h2>
+  <p style="margin:0 0 12px;color:#56655F;font-size:14px;">Paste a message you are unsure about. The result comes from the live backend. Your text is not stored.</p>
+
+  <textarea id="lc-text" maxlength="2000" rows="5" placeholder="Paste the message here…"
+    style="width:100%;padding:12px;font-size:16px;border:2px solid #CBD6D0;border-radius:12px;font-family:inherit;"></textarea>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+    <span id="lc-count" style="font-size:12px;color:#56655F;">0 / 2000</span>
+    <button id="lc-btn" disabled
+      style="padding:10px 20px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#003262;color:#fff;opacity:.5;cursor:not-allowed;">Check</button>
+  </div>
+
+  <div id="lc-result" style="margin-top:16px;"></div>
+</section>
+
+<script>
+(function () {
+  const API = 'https://safecompanion-prototype.vercel.app/api/check';
+  const SIGN_LABELS = {
+    money: 'Money or gift cards',
+    urgency: 'Rushing you',
+    personal: 'Asks for personal info',
+    secrecy: 'Asks to keep it secret'
+  };
+  const RISK = {
+    low:    { text: 'Low risk',    bg: '#E1F3E8', fg: '#1E7A46' },
+    medium: { text: 'Medium risk', bg: '#FDF0DA', fg: '#8A5206' },
+    high:   { text: 'High risk',   bg: '#FDE8E6', fg: '#B42318' }
+  };
+
+  const ta = document.getElementById('lc-text');
+  const btn = document.getElementById('lc-btn');
+  const count = document.getElementById('lc-count');
+  const out = document.getElementById('lc-result');
+
+  function refresh() {
+    const n = ta.value.length;
+    count.textContent = n + ' / 2000';
+    const ok = ta.value.trim().length > 0;
+    btn.disabled = !ok;
+    btn.style.opacity = ok ? '1' : '.5';
+    btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+  }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  function showError(msg) {
+    out.innerHTML = '<div style="padding:14px;border-radius:12px;background:#FDF0DA;color:#8A5206;font-size:15px;">' +
+      esc(msg) + '</div>';
+  }
+
+  function showResult(data) {
+    const r = RISK[data.risk] || RISK.medium;
+    const signs = (data.signs || []).map(s => SIGN_LABELS[s] || s);
+    out.innerHTML =
+      '<div style="padding:16px;border-radius:12px;background:' + r.bg + ';color:' + r.fg + ';font-size:18px;font-weight:700;">' +
+        esc(r.text) +
+      '</div>' +
+      '<div style="margin-top:12px;font-size:15px;color:#15201C;">' +
+        '<div style="margin-bottom:6px;"><b>Signs found:</b> ' + (signs.length ? esc(signs.join(', ')) : 'none') + '</div>' +
+        '<div><b>Why:</b> ' + esc(data.explanation || '') + '</div>' +
+      '</div>' +
+      '<div style="margin-top:10px;font-size:12px;color:#56655F;">AI result from the live backend. It may be wrong. If unsure, call the organization at a number you already know.</div>';
+  }
+
+  async function check() {
+    const text = ta.value.trim();
+    if (!text) return;
+    btn.disabled = true;
+    btn.textContent = 'Checking…';
+    out.innerHTML = '<div style="font-size:15px;color:#56655F;">Checking…</div>';
+    try {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text })
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      showResult(data);
+    } catch (e) {
+      showError('Live check is temporarily unavailable. Please use Demo mode, or try again later.');
+    } finally {
+      btn.textContent = 'Check';
+      refresh();
+    }
+  }
+
+  ta.addEventListener('input', refresh);
+  btn.addEventListener('click', check);
+  refresh();
+})();
+</script>
 </body>
 </html>
