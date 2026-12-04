@@ -144,14 +144,14 @@ dialog.legal::backdrop{background:rgba(10,20,16,.55)}
   <div style="display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:18px;">
     <div style="text-align:center;">
       <div style="font-size:11px;letter-spacing:.08em;color:#56655F;margin-bottom:6px;">MARY · OLDER ADULT</div>
-      <div style="width:300px;height:520px;background:#1B2421;border-radius:38px;padding:10px;">
-        <div id="lc-mary" style="height:100%;background:#fff;border-radius:30px;overflow:hidden;padding:18px 16px;display:flex;flex-direction:column;gap:12px;font-family:Verdana,system-ui,sans-serif;"></div>
+      <div class="phone" style="width:300px;height:600px;">
+        <div class="glass"><div class="status"><span>10:31</span><span>5G</span></div><div class="screen" id="lc-mary"></div></div>
       </div>
     </div>
     <div style="text-align:center;">
       <div style="font-size:11px;letter-spacing:.08em;color:#56655F;margin-bottom:6px;">LINDA · FAMILY</div>
-      <div style="width:300px;height:520px;background:#1B2421;border-radius:38px;padding:10px;">
-        <div id="lc-linda" style="height:100%;background:linear-gradient(160deg,#E2EAF3,#F3F6F4);border-radius:30px;overflow:hidden;padding:18px 16px;display:flex;flex-direction:column;gap:12px;font-family:Verdana,system-ui,sans-serif;"></div>
+      <div class="phone" style="width:300px;height:600px;">
+        <div class="glass"><div class="status"><span>10:31</span><span>5G</span></div><div class="screen fam" id="lc-linda"></div></div>
       </div>
     </div>
   </div>
@@ -472,7 +472,6 @@ S=fresh('m');setTab('m');render();
   const LABEL = { money:'Money or gift cards', urgency:'Rushing you', personal:'Asks for personal info', secrecy:'Asks to keep it secret' };
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const box = (bg, fg, inner) => `<div style="background:${bg};color:${fg};border-radius:16px;padding:12px 14px;">${inner}</div>`;
 
   const ta = $('lc-text'), btn = $('lc-btn'), count = $('lc-count'), status = $('lc-status'), summary = $('lc-summary');
 
@@ -482,59 +481,66 @@ S=fresh('m');setTab('m');render();
     btn.disabled = !ok; btn.style.opacity = ok ? '1' : '.5'; btn.style.cursor = ok ? 'pointer' : 'not-allowed';
   }
 
-  // What Mary sees, decided from the live result (AI only in this test)
-  function maryView(d) {
+  function hitText(signs) {
+    const t = { money:'asked you to pay or send money', urgency:'rushed you to act today', personal:'asked for your numbers or codes', secrecy:'told you not to tell your family' };
+    const h = signs.map(s => t[s]).filter(Boolean);
+    if (!h.length) return 'did something suspicious';
+    return h.length === 1 ? h[0] : h.slice(0, -1).join(', ') + ' and ' + h[h.length - 1];
+  }
+
+  // Mary's screen (same classes as the Demo)
+  function maryScreen(d) {
     const n = d.signs.length;
     if (n >= 2 || d.risk === 'high') {
-      return box('#FDE8E6', '#B42318',
-        `<div style="font-size:12px;font-weight:700;">FULL-SCREEN WARNING</div>
-         <div style="font-size:18px;font-weight:700;margin-top:4px;">This is very likely a scam</div>
-         <div style="font-size:13px;margin-top:8px;">Read this, then hang up:<br><b>“I can’t talk now. I’ll call the office myself.”</b></div>`);
+      return `<h2 class="h" style="margin-top:4px;"></h2>
+        <div class="banner danger" style="font-size:1.6rem">This is very likely a scam</div>
+        <p class="p">The caller ${esc(hitText(d.signs))}.</p>
+        <div class="script"><small>Read this, then hang up:</small>“I can’t talk now. I’ll call the office myself.”</div>
+        <div class="spacer" style="flex:1"></div>
+        <button class="big primary" style="pointer-events:none;"><span>I’ve hung up</span></button>`;
     }
     if (n === 1 || d.risk === 'medium') {
-      return box('#FDF0DA', '#8A5206',
-        `<div style="font-size:12px;font-weight:700;">BE CAREFUL</div>
-         <div style="font-size:16px;font-weight:700;margin-top:4px;">Don’t give out any numbers or codes.</div>`);
+      return `<span class="pill warn" style="align-self:flex-start;font-size:1rem;margin-top:4px;">Be careful</span>
+        <h2 class="h">Don’t give out any numbers or codes.</h2>
+        <p class="p">Someone asked for something personal or for money. You do not have to decide anything now.</p>
+        <div class="spacer" style="flex:1"></div>
+        <button class="big primary" style="pointer-events:none;"><span>I’ve hung up</span></button>`;
     }
-    return box('#E1F3E8', '#1E7A46',
-      `<div style="font-size:12px;font-weight:700;">NO COMMON SCAM SIGNS</div>
-       <div style="font-size:15px;margin-top:4px;">Stay careful with any request for money or codes.</div>`);
+    return `<div class="banner ok" style="font-size:1.4rem;margin-top:4px;">No common scam signs so far</div>
+        <p class="p">Still, never give out a number, password, or code.</p>
+        <div class="spacer" style="flex:1"></div>
+        <button class="big" style="pointer-events:none;"><span>Back to home</span></button>`;
   }
 
-  // What Linda gets, following the agreed policy
-  function lindaView(d) {
+  // Linda's lock screen (same classes as the Demo)
+  function lindaScreen(d) {
     const n = d.signs.length;
+    const head = `<div class="clock" style="font-size:3rem;margin-top:14px;">10:31</div>
+                  <div class="date">Thursday, October 22 · Berkeley, CA</div>`;
     if (n >= 2) {
-      return box('#FDE8E6', '#B42318',
-        `<div style="font-size:12px;font-weight:700;">LIVE ALERT · push</div>
-         <div style="font-size:15px;font-weight:700;margin-top:4px;">Mom may be on a likely scam call right now</div>
-         <div style="font-size:12px;margin-top:6px;">The app’s judgment, may be wrong. Type only. Details only if Mom shares.</div>`);
+      return head + `<div class="push" style="cursor:default;"><div class="ap"><span>SAFECOMPANION · REAL-TIME</span><span>now</span></div>
+        <b>Mom may be on a likely scam call right now</b>
+        <div style="font-size:13px;color:#56655F;margin-top:4px;">Type only. The app’s judgment, may be wrong. Details are shared only if Mom chooses.</div></div>`;
     }
     if (n === 1 || d.risk === 'medium') {
-      return box('#FDF0DA', '#8A5206',
-        `<div style="font-size:12px;font-weight:700;">SHORT NOTE · push</div>
-         <div style="font-size:15px;font-weight:700;margin-top:4px;">Mom had a call that may be a scam</div>
-         <div style="font-size:12px;margin-top:6px;">She is handling it. Details only if Mom shares.</div>`);
+      return head + `<div class="push" style="cursor:default;"><div class="ap"><span>SAFECOMPANION</span><span>now</span></div>
+        <b>Mom had a call that may be a scam</b>
+        <div style="font-size:13px;color:#56655F;margin-top:4px;">She is handling it. Details are shared only if Mom chooses.</div></div>`;
     }
-    return box('#FFFFFF', '#56655F',
-      `<div style="font-size:13px;">Nothing sent. Mom’s call looked normal, so Linda is not notified.</div>`);
+    return head + `<p class="empty">Mom’s call looked normal. Nothing was sent to Linda.</p>`;
   }
 
-  function renderPhones(d) {
-    $('lc-mary').innerHTML = `<div style="font-size:11px;color:#56655F;">10:31 · Incoming message check</div>` + maryView(d);
-    $('lc-linda').innerHTML = `<div style="font-size:11px;color:#56655F;">10:33 · SafeCompanion</div>` + lindaView(d);
-  }
-
-  function placeholderPhones() {
-    $('lc-mary').innerHTML = `<div style="margin-top:auto;font-size:13px;color:#56655F;text-align:center;">Mary’s screen will appear here after a check.</div>`;
-    $('lc-linda').innerHTML = `<div style="margin-top:auto;font-size:13px;color:#56655F;text-align:center;">Linda’s screen will appear here after a check.</div>`;
+  function placeholders() {
+    $('lc-mary').innerHTML = `<div class="spacer" style="flex:1"></div><p class="s" style="text-align:center;">Mary’s screen appears here after a check.</p><div class="spacer" style="flex:1"></div>`;
+    $('lc-linda').innerHTML = `<div class="spacer" style="flex:1"></div><p class="s" style="text-align:center;">Linda’s screen appears here after a check.</p><div class="spacer" style="flex:1"></div>`;
   }
 
   function renderSummary(d) {
     const signs = d.signs.length ? d.signs.map(s => LABEL[s] || s).join(', ') : 'none';
-    const r = { low:['#E1F3E8','#1E7A46','Low risk'], medium:['#FDF0DA','#8A5206','Medium risk'], high:['#FDE8E6','#B42318','High risk'] }[d.risk] || ['#FDF0DA','#8A5206','Medium risk'];
-    summary.innerHTML = box(r[0], r[1], `<div style="font-size:18px;font-weight:700;">${r[2]}</div>`) +
-      `<div style="margin-top:10px;font-size:15px;color:#15201C;"><b>Signs found:</b> ${esc(signs)}<br><b>Why:</b> ${esc(d.explanation)}</div>`;
+    const map = { low:['#E1F3E8','#1E7A46','Low risk'], medium:['#FDF0DA','#8A5206','Medium risk'], high:['#FDE8E6','#B42318','High risk'] };
+    const r = map[d.risk] || map.medium;
+    summary.innerHTML = `<div style="padding:14px 16px;border-radius:12px;background:${r[0]};color:${r[1]};font-size:18px;font-weight:700;">${r[2]}</div>
+      <div style="margin-top:10px;font-size:15px;color:#15201C;"><b>Signs found:</b> ${esc(signs)}<br><b>Why:</b> ${esc(d.explanation)}</div>`;
   }
 
   async function check() {
@@ -548,10 +554,11 @@ S=fresh('m');setTab('m');render();
       if (!res.ok || !Array.isArray(data.signs)) throw new Error('bad response');
       status.textContent = '';
       renderSummary(data);
-      renderPhones(data);
+      $('lc-mary').innerHTML = maryScreen(data);
+      $('lc-linda').innerHTML = lindaScreen(data);
     } catch (e) {
       status.innerHTML = '<span style="color:#8A5206;">Live check is temporarily unavailable. Please use the Demo below, or try again later.</span>';
-      placeholderPhones();
+      placeholders();
     } finally {
       btn.textContent = 'Check'; refresh();
     }
@@ -559,7 +566,7 @@ S=fresh('m');setTab('m');render();
 
   ta.addEventListener('input', refresh);
   btn.addEventListener('click', check);
-  placeholderPhones(); refresh();
+  placeholders(); refresh();
 })();
 </script>
 
