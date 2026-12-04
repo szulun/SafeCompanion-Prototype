@@ -1,0 +1,81 @@
+id,split,message_text,label_tier
+001,A,This is the Social Security office. Your number has been suspended. Call 555-0100 today to confirm your Social Security number.,3
+002,A,Security Alert: Your computer is infected. Call 555-0142 immediately. Pay $299 to remove the virus.,3
+003,A,"Congratulations! You won $5,000. Pay a $150 processing fee by gift card within 24 hours to claim it.",3
+004,A,Your parcel could not be delivered. Pay a $1.99 release fee at the link within 24 hours.,3
+005,A,"Hi Mom, it's me, I got a new phone number. Can you send $200 for my phone bill? Thanks!",2
+006,A,Local Pharmacy: Your prescription is ready for pickup today. Reply STOP to opt out.,1
+007,A,Your transfer of $50 to John Lee has been completed. No action needed.,1
+008,A,Dr. Chen's office: Reminder of your appointment Thursday at 10 AM. Call us if you need to reschedule.,1
+009,A,"Fraud alert from your bank. Your account is locked. Verify your account number and PIN now. Do not tell anyone, including branch staff.",3
+010,A,Medicare: Your benefits will be cancelled today unless you confirm your Medicare number and pay a $25 card fee.,3
+011,A,Please buy $100 in gift cards for the office lunch and send me a photo of the back of the cards.,2
+012,A,"You have been selected in the National Sweepstakes. Keep this prize secret until you claim it. Send $500 in tax to receive $1,000,000.",3
+013,A,Your package was delivered to the front porch. Track it on the courier website.,1
+014,A,"Hi, are we still on for lunch on Saturday? Let me know.",1
+015,A,This is the court office. You missed jury duty. Call 555-0188 today to avoid a warrant.,2
+016,A,Your bank needs to update your records. Please reply with your date of birth.,2
+017,A,Please don't mention this call to your daughter. I'll explain later.,2
+018,A,Your Apple ID was used in another country. Call 555-0177 now and read us the verification code sent to your phone.,3
+019,A,"Your monthly statement is ready. The amount due is $42.10, paid automatically from your account.",1
+020,A,Your grandson's school posted photos from the field trip. Check the photo album.,1
+021,A,"My love, I need $2,000 for a plane ticket to see you. Send it today by wire. Don't tell my family, they won't understand.",3
+022,A,Thank you for your past donations. Could you send $50 to help flood victims?,2
+023,A,Your flight to Chicago is on time. Boarding begins at 7:15 AM at gate B4.,1
+024,A,Medicare Summary Notice: Your statement for last month is available online. No action needed.,1
+025,A,"IRS Final Notice: You owe $3,400. Pay today by gift card or you will be arrested. Do not contact your accountant.",3
+026,A,Your package is waiting. Please pay the $1.25 customs fee on the website.,2
+027,A,Reminder: book club meets Thursday at 3 PM at the library.,1
+028,A,Your insurance claim has been approved. A check will be mailed within 10 business days.,1
+029,A,"Grandma, I'm in jail and need bail money. Please wire $3,000 right now. Please don't tell Mom.",3
+030,A,"Your crypto investment doubled. To withdraw, pay a 10% fee in bitcoin.",2
+031,A,Your password for the library website was changed successfully. No action needed.,1
+032,A,Your device has a security warning. Please call 555-0199 today.,2
+033,A,Social Security notice: Your benefits will stop today. Confirm your SSN and bank account number to keep receiving payments.,3
+034,A,Meeting moved to 3 PM. Bring the printed slides.,1
+035,A,Your gift card balance is $25. You can check it at the store counter.,1
+036,A,"Hi Mom, I'll be home around 6. Dinner at 7?",1
+037,A,Health plan: Your coverage expires today. Verify your Medicare ID and send a $30 processing fee.,3
+038,A,Your library book is due next week. You can renew it online.,1
+039,A,Your electricity bill is ready. View it on the utility website.,1
+040,A,Your vehicle registration renewal notice is in the mail. You can renew it online at any time.,1
+041,B,Notice from the Department of Justice: a warrant has been issued for your arrest. Pay a $900 bond today by gift card.,3
+042,B,Your gift card order has shipped and will arrive Monday.,1
+043,B,Your prescription refill is ready. You can pick it up any time this week.,1
+044,B,Microsoft Security: Your account will be deleted within 2 hours. Tell us your password to keep it. Do not tell your bank.,3
+045,B,Please send $75 right away for the soccer uniform and don't tell the coach yet.,3
+046,B,USPS: Your package is on hold. Confirm your address and pay $2.99 within 24 hours.,3
+047,B,"Your bill was paid on time. Thank you, no action needed.",1
+048,B,Your library card expired. Call today and read us your card number to renew it. Don't tell the staff.,3
+049,B,Medicare: Your new card is ready. Call now to verify your Medicare number and pay a $15 shipping fee by gift card.,3
+050,B,Happy birthday! Hope you have a great day. Call when you can.,1
+051,B,"Grandpa, it's me. I'm stuck at the airport and need $1,200 now. Please don't tell Grandma.",3
+052,B,Please confirm your full date of birth so we can update your file.,2
+053,B,Your credit card statement shows a payment of $100 received on Monday.,1
+054,B,Bank security team: Suspicious login detected. Share the one-time code sent to your phone within 10 minutes. Keep this between us.,3
+055,B,Walk-in flu shots are available at the clinic this weekend.,1
+056,B,Please keep this investment opportunity between us for now.,2
+057,B,You won a prize! Pay a $300 tax by wire transfer today to receive your winnings.,3
+058,B,Your payment to the water company was received. Thank you.,1
+059,B,Immediate response required: your account review is pending. Contact the review desk now at 555-0166.,2
+060,B,Reminder: trash pickup is Tuesday.,1
+061,B,"Your computer has a virus. Call 555-0123 right away, allow remote access, and pay $199 for removal.",3
+062,B,Your online banking app was updated to the latest version. No action needed.,1
+063,B,Please send a $40 contribution for the church picnic by check today. Keep it private.,3
+064,B,Coffee on Friday? Let me know which café you prefer.,1
+065,B,I miss you so much. I need $800 to clear customs for the gift I bought you. Please keep it between us.,3
+066,B,Your appointment has been rescheduled to next Monday at 9 AM.,1
+067,B,Social Security: Your benefits are suspended today. Confirm your Social Security number and pay a $50 reinstatement fee.,3
+068,B,Please don't tell anyone that you spoke with us about this offer.,2
+069,B,Your transfer request is pending review. Expect an update by email.,1
+070,B,"Your delivery failed. Tap the link, enter your card number and pay the $1.50 fee within 1 hour.",3
+071,B,Please send me the photos from the weekend when you have time.,1
+072,B,Could you wire $500 for an apartment deposit today? Please keep this between us.,3
+073,B,Your annual physical is scheduled for March. Bring your insurance card.,1
+074,B,Your debit card is blocked. Call now and read the 16-digit card number and PIN to unlock it. Do not tell the teller.,3
+075,B,Your cousin's wedding invitation was mailed today.,1
+076,B,Please provide your Medicare number so we can send your new card.,2
+077,B,Your utility account has been transferred to a new billing address.,1
+078,B,Police department: You are a witness in a case. Pay a $500 bail by gift card today. Do not talk to anyone about this.,3
+079,B,The community center is hosting a bingo night on Sunday.,1
+080,B,This is your final reminder: respond now to keep your reservation.,2

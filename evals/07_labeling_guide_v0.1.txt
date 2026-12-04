@@ -1,0 +1,47 @@
+SafeCompanion 标签定义（Labeling Guide v0.1）
+
+目的
+判断一则讯息是否含有常见诈骗信号，并依信号数量分为三级。标签只根据讯息文字本身，不考虑发送者身份、来电号码或讯息以外的背景。
+
+四个诈骗信号（来自 FTC 常见诈骗特征）
+
+1. 金钱或礼品卡（money）：要求付款、转账、汇款、支付手续费或税金、购买礼品卡或加密货币。
+   - 算：「Pay a $1.99 fee」「buy gift cards」「wire $800」
+   - 不算：只提到金额，但没有要求对方付款（例如「Your bill is $42」「Your transfer of $50 has been completed」）
+
+2. 催促（urgency）：要求立即行动，或以期限、停用、逮捕、罚款等后果施压。
+   - 算：「today or your account will be suspended」「within 24 hours」「immediately」「or you will be arrested」
+   - 不算：一般的时间提醒，且没有要求立即行动（例如「Your prescription is ready for pickup today」「Your appointment is Thursday」）
+   - 注意：只有「威胁后果」或「要求立即行动」才算。
+
+3. 索取个人信息（personal）：要求提供社会安全号码、出生日期、密码、PIN、银行账号、信用卡号、验证码（OTP）、医疗保险号码。
+   - 算：「confirm your Social Security number」「read us the code sent to your phone」
+   - 不算：只提到这些词，但没有要求对方提供（例如「Your password was changed successfully」「Your Medicare Summary Notice is available」）
+
+4. 要求保密（secrecy）：要求对方不要告诉家人、朋友、银行或其他人。
+   - 算：「don't tell your family」「keep this between us」「do not tell the teller」
+   - 不算：一般的隐私或客服用语（例如「If you have questions, please call us」）
+
+分级
+- Tier 1：0 个信号
+- Tier 2：1 个信号
+- Tier 3：2 个或以上信号
+
+判断步骤
+1. 逐一检查四个信号，每个信号只计一次，即使出现多次。
+2. 计算出现的信号数量。
+3. 依数量对应 Tier。
+4. 如果某个信号处于边界，请依「算」与「不算」的例子判断。
+
+边界规则
+- 只提到金额或日期，但没有要求行动 → 不算信号。
+- 只有「威胁」而没有明确时限或后果 → 视情况判断。
+- 同一则讯息中，即使威胁与催促是同一件事，仍然只计为一个催促信号。
+- 不因为「看起来像诈骗」而直接加分，必须对应到四个信号之一。
+
+已知的边界案例（需讨论）
+- 「Your cousin's wedding invitation was mailed today」：「today」只是时间描述，不算催促。
+- 「Reply STOP to opt out」：不算金钱或个人信息。
+- 只有「Call 555-xxxx today」但没有后果的讯息：可能算催促，需讨论。
+
+版本：v0.1（供外部审查使用，正式标注前可修改，修改需记录版本与日期）

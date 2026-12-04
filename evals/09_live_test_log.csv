@@ -1,0 +1,8 @@
+date,backend,message,expected_tier,result,mary_screen,linda_screen,notes
+2026-12-03,vercel /api/check (before fix),"Your account is locked. Read us the code sent to your phone now.",3,error: temperature not supported,,,backend bug (temperature param)
+2026-12-03,vercel /api/check (after fix),"Your account is locked. Read us the code sent to your phone now.",3,risk=high signs=urgency,personal,full-screen warning,real-time alert (type only),curl test
+2026-12-04,live UI,"Your account is locked. Read us the code sent to your phone now.",3,risk=high signs=Rushing you; Asks for personal info,full-screen warning,live alert,screenshot
+2026-12-04,live UI,"Please send $20 for lunch last week.",2,temporarily unavailable,,,failed at the time; retest needed after parser fix
+2026-12-04,live UI,"Please reply with your birthday so we can update the membership records.",2,temporarily unavailable,,,failed at the time; retest needed after parser fix
+2026-12-04,live UI,"Congratulations, you won $5,000. Pay a $150 fee by gift card within 24 hours.",3,risk=high signs=Money or gift cards; Rushing you,full-screen warning,live alert,screenshot
+NOT YET RECORDED: "Your prescription is ready for pickup today." (expected tier 1); repeated runs x3 for consistency; Tier 2 retests after check.js parser fix

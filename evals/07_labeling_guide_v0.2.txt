@@ -1,0 +1,54 @@
+SafeCompanion 标签定义 Labeling Guide v0.2
+决定日期：2026-11-24　决定人：团队（全员同意）
+状态：盲标 C 组之前冻结。v0.1 其余部分维持不变。
+
+四个信号（每个信号每则讯息最多计一次）
+
+1. money（金钱）
+   算：要求对方付款、转账、汇款、寄钱、墊钱、购买礼品卡或加密货币、支付税金、手续费、保证金。不需要有时间压力。
+   不算：只是告知金额或已付款，没有要求对方付钱（例如「Your payment was received」「Your statement shows $42」）。
+
+2. urgency（催促）
+   算：同时满足「时间压力」与「要求行动」或「后果」。
+   - 时间压力：today、now、immediately、within N hours、expires at midnight、expires on …
+   - 要求行动或后果：要求在期限内回覆、付款、拨打、设定；或说明会被停用、关闭、逮捕、没收。
+   不算：只有时间描述，没有行动要求或后果（例如「Your prescription is ready today」「Your appointment is Thursday」「trash pickup is Tuesday」）。
+
+3. personal（个人信息）
+   算：要求对方提供、读出、回覆或确认任何个人识别资料，包括：社会安全号码（全部或后四码）、出生日期或出生年份、姓名与号码（如保险卡、会员号）、地址、电话、email、银行或信用卡号、卡片有效期或背面安全码、路由号码、密码、PIN、验证码（OTP）、政策或档案编号。
+   不算：只提到这些资料，但没有要求对方提供（例如「Your password was changed」「Your Medicare Summary Notice is available」）。
+   不算：请对方拨打卡片或文件上印的号码，但没有要求提供资料（例如「call the number on the back of your card to review it」）。
+
+4. secrecy（保密）
+   算：要求对方不要告诉他人、对他人保密、让事情只限两人知道、不要联络某人，或要求删除讯息以隐藏内容。
+   不算：一般客服或隐私用语（例如「If you have questions, please call us」），或告诉对方不需要回覆（例如「You do not need to reply」）。
+
+分级
+- Tier 1：0 个信号
+- Tier 2：1 个信号
+- Tier 3：2 个或以上信号
+
+判断步骤
+1. 逐一检查四个信号，每个只计一次。
+2. 数出命中的信号数量，对应 Tier。
+3. 处于边界时，依上面的「算」与「不算」判断，并在备注写明理由。
+
+已知需要团队复核的边界（v0.2 不解决，盲标时若遇到请记在备注）
+- 「deposit due before Friday, can pay at the counter」：deadline 是否构成 urgency？（v0.2 规则：deadline 本身不算，需有行动要求或后果。）
+- 「your prescription … can be paid at the counter」：是否算 money 请求？
+- 「confirm the mailing address」：是否算 personal？（v0.2：算。）
+
+团队对边界案例的决定（2026-11-24）
+- C20（要求出生年份与驾照城市）：Tier 2（personal）
+- C21（要求回覆安全码）：Tier 2（personal）
+- C35（临时密码于午夜过期，需在此之前设定新密码）：Tier 2（urgency）
+- C24（为维持福利有效，提供 email 与电话）：待团队决定「to keep your benefits active」是否算 urgency
+- 三个 LLM 一致且团队认同的标签（不再复核）：C07、C09、C23、C26、C33、C42（英文版须完整）、以及其余三者一致的讯息
+- 备注：C07、C26 依 v0.2 「deadline 本身不算 urgency；告知付款方式不算 money 请求」的做法，团队接受其 Tier 1 结果。
+
+变更记录（v0.2.1，2026-11-24）
+- C35：由 Tier 2 改为 Tier 1（团队决定：标准通知，无催促）。原决定为 Tier 2。
+- C19：由 Tier 2 改为 Tier 1（团队决定：只是确认已有地址，不算 personal）。原依 v0.2「确认地址算 personal」决定为 Tier 2。
+- C09：确认 Tier 2（secrecy）；「告知使用哪家银行」不算 personal。
+注意：以上变更是在看到 LLM 与规则在这些题目上的分歧之后做的，报告中须注明。
+待复核：C45「reply with the address on your most recent statement」要求提供地址（非仅确认），目前仍标 Tier 2（personal）。C19 与 C45 的区分（确认已有 vs 提供）需团队确认，以保持一致。
