@@ -126,6 +126,40 @@ dialog.legal::backdrop{background:rgba(10,20,16,.55)}
 </head>
 <body>
 
+<!-- ===== LIVE MODE (top): real AI check through /api/check ===== -->
+<section id="live" style="max-width:1080px;margin:0 auto 28px;background:#fff;border:2px solid #003262;border-radius:18px;padding:22px;font-family:Verdana,system-ui,sans-serif;">
+  <div style="display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;color:#fff;background:#003262;border-radius:999px;padding:4px 12px;margin-bottom:8px;">LIVE MODE · REAL AI CHECK</div>
+  <h2 style="margin:4px 0 6px;font-size:24px;color:#15201C;">Check a message, and see what Mary and Linda would see</h2>
+  <p style="margin:0 0 12px;color:#56655F;font-size:14px;">The message goes to our backend, which calls Claude (claude-haiku-5-5). Your text is not stored. This live test uses AI judgment only; keyword rules are not applied here.</p>
+
+  <textarea id="lc-text" maxlength="2000" rows="4" placeholder="Paste a message here…"
+    style="width:100%;padding:12px;font-size:16px;border:2px solid #CBD6D0;border-radius:12px;font-family:inherit;"></textarea>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+    <span id="lc-count" style="font-size:12px;color:#56655F;">0 / 2000</span>
+    <button id="lc-btn" disabled style="padding:10px 22px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#003262;color:#fff;opacity:.5;cursor:not-allowed;">Check</button>
+  </div>
+  <div id="lc-status" style="margin-top:10px;font-size:14px;"></div>
+  <div id="lc-summary" style="margin-top:12px;"></div>
+
+  <div style="display:flex;gap:28px;flex-wrap:wrap;justify-content:center;margin-top:18px;">
+    <div style="text-align:center;">
+      <div style="font-size:11px;letter-spacing:.08em;color:#56655F;margin-bottom:6px;">MARY · OLDER ADULT</div>
+      <div style="width:300px;height:520px;background:#1B2421;border-radius:38px;padding:10px;">
+        <div id="lc-mary" style="height:100%;background:#fff;border-radius:30px;overflow:hidden;padding:18px 16px;display:flex;flex-direction:column;gap:12px;font-family:Verdana,system-ui,sans-serif;"></div>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <div style="font-size:11px;letter-spacing:.08em;color:#56655F;margin-bottom:6px;">LINDA · FAMILY</div>
+      <div style="width:300px;height:520px;background:#1B2421;border-radius:38px;padding:10px;">
+        <div id="lc-linda" style="height:100%;background:linear-gradient(160deg,#E2EAF3,#F3F6F4);border-radius:30px;overflow:hidden;padding:18px 16px;display:flex;flex-direction:column;gap:12px;font-family:Verdana,system-ui,sans-serif;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<h2 style="max-width:1080px;margin:8px auto 10px;font-family:Verdana,system-ui,sans-serif;font-size:20px;color:#15201C;">Demo journey (pre-recorded, full flow)</h2>
+
+
 <div class="demo">DEMO MODE <span>· AI results are pre-recorded and replayed. Call audio is simulated. Nothing is sent to a real phone or server.</span></div>
 
 <header class="bar">
@@ -431,102 +465,103 @@ dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
 S=fresh('m');setTab('m');render();
 })();
 </script>
-<!-- ===== Live check (calls /api/check on Vercel) ===== -->
-<section id="live-check" style="max-width:720px;margin:24px auto;padding:20px;background:#fff;border:1px solid #CBD6D0;border-radius:16px;font-family:Verdana,system-ui,sans-serif;">
-  <div style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#003262;margin-bottom:6px;">LIVE MODE · AI CHECK (BACKEND)</div>
-  <h2 style="margin:0 0 6px;font-size:22px;color:#15201C;">Check a message</h2>
-  <p style="margin:0 0 12px;color:#56655F;font-size:14px;">Paste a message you are unsure about. The result comes from the live backend. Your text is not stored.</p>
-
-  <textarea id="lc-text" maxlength="2000" rows="5" placeholder="Paste the message here…"
-    style="width:100%;padding:12px;font-size:16px;border:2px solid #CBD6D0;border-radius:12px;font-family:inherit;"></textarea>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
-    <span id="lc-count" style="font-size:12px;color:#56655F;">0 / 2000</span>
-    <button id="lc-btn" disabled
-      style="padding:10px 20px;font-size:16px;font-weight:700;border:0;border-radius:12px;background:#003262;color:#fff;opacity:.5;cursor:not-allowed;">Check</button>
-  </div>
-
-  <div id="lc-result" style="margin-top:16px;"></div>
-</section>
 
 <script>
 (function () {
   const API = 'https://safecompanion-prototype.vercel.app/api/check';
-  const SIGN_LABELS = {
-    money: 'Money or gift cards',
-    urgency: 'Rushing you',
-    personal: 'Asks for personal info',
-    secrecy: 'Asks to keep it secret'
-  };
-  const RISK = {
-    low:    { text: 'Low risk',    bg: '#E1F3E8', fg: '#1E7A46' },
-    medium: { text: 'Medium risk', bg: '#FDF0DA', fg: '#8A5206' },
-    high:   { text: 'High risk',   bg: '#FDE8E6', fg: '#B42318' }
-  };
+  const LABEL = { money:'Money or gift cards', urgency:'Rushing you', personal:'Asks for personal info', secrecy:'Asks to keep it secret' };
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const box = (bg, fg, inner) => `<div style="background:${bg};color:${fg};border-radius:16px;padding:12px 14px;">${inner}</div>`;
 
-  const ta = document.getElementById('lc-text');
-  const btn = document.getElementById('lc-btn');
-  const count = document.getElementById('lc-count');
-  const out = document.getElementById('lc-result');
+  const ta = $('lc-text'), btn = $('lc-btn'), count = $('lc-count'), status = $('lc-status'), summary = $('lc-summary');
 
   function refresh() {
-    const n = ta.value.length;
-    count.textContent = n + ' / 2000';
+    count.textContent = ta.value.length + ' / 2000';
     const ok = ta.value.trim().length > 0;
-    btn.disabled = !ok;
-    btn.style.opacity = ok ? '1' : '.5';
-    btn.style.cursor = ok ? 'pointer' : 'not-allowed';
+    btn.disabled = !ok; btn.style.opacity = ok ? '1' : '.5'; btn.style.cursor = ok ? 'pointer' : 'not-allowed';
   }
 
-  function esc(s) {
-    return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // What Mary sees, decided from the live result (AI only in this test)
+  function maryView(d) {
+    const n = d.signs.length;
+    if (n >= 2 || d.risk === 'high') {
+      return box('#FDE8E6', '#B42318',
+        `<div style="font-size:12px;font-weight:700;">FULL-SCREEN WARNING</div>
+         <div style="font-size:18px;font-weight:700;margin-top:4px;">This is very likely a scam</div>
+         <div style="font-size:13px;margin-top:8px;">Read this, then hang up:<br><b>“I can’t talk now. I’ll call the office myself.”</b></div>`);
+    }
+    if (n === 1 || d.risk === 'medium') {
+      return box('#FDF0DA', '#8A5206',
+        `<div style="font-size:12px;font-weight:700;">BE CAREFUL</div>
+         <div style="font-size:16px;font-weight:700;margin-top:4px;">Don’t give out any numbers or codes.</div>`);
+    }
+    return box('#E1F3E8', '#1E7A46',
+      `<div style="font-size:12px;font-weight:700;">NO COMMON SCAM SIGNS</div>
+       <div style="font-size:15px;margin-top:4px;">Stay careful with any request for money or codes.</div>`);
   }
 
-  function showError(msg) {
-    out.innerHTML = '<div style="padding:14px;border-radius:12px;background:#FDF0DA;color:#8A5206;font-size:15px;">' +
-      esc(msg) + '</div>';
+  // What Linda gets, following the agreed policy
+  function lindaView(d) {
+    const n = d.signs.length;
+    if (n >= 2) {
+      return box('#FDE8E6', '#B42318',
+        `<div style="font-size:12px;font-weight:700;">LIVE ALERT · push</div>
+         <div style="font-size:15px;font-weight:700;margin-top:4px;">Mom may be on a likely scam call right now</div>
+         <div style="font-size:12px;margin-top:6px;">The app’s judgment, may be wrong. Type only. Details only if Mom shares.</div>`);
+    }
+    if (n === 1 || d.risk === 'medium') {
+      return box('#FDF0DA', '#8A5206',
+        `<div style="font-size:12px;font-weight:700;">SHORT NOTE · push</div>
+         <div style="font-size:15px;font-weight:700;margin-top:4px;">Mom had a call that may be a scam</div>
+         <div style="font-size:12px;margin-top:6px;">She is handling it. Details only if Mom shares.</div>`);
+    }
+    return box('#FFFFFF', '#56655F',
+      `<div style="font-size:13px;">Nothing sent. Mom’s call looked normal, so Linda is not notified.</div>`);
   }
 
-  function showResult(data) {
-    const r = RISK[data.risk] || RISK.medium;
-    const signs = (data.signs || []).map(s => SIGN_LABELS[s] || s);
-    out.innerHTML =
-      '<div style="padding:16px;border-radius:12px;background:' + r.bg + ';color:' + r.fg + ';font-size:18px;font-weight:700;">' +
-        esc(r.text) +
-      '</div>' +
-      '<div style="margin-top:12px;font-size:15px;color:#15201C;">' +
-        '<div style="margin-bottom:6px;"><b>Signs found:</b> ' + (signs.length ? esc(signs.join(', ')) : 'none') + '</div>' +
-        '<div><b>Why:</b> ' + esc(data.explanation || '') + '</div>' +
-      '</div>' +
-      '<div style="margin-top:10px;font-size:12px;color:#56655F;">AI result from the live backend. It may be wrong. If unsure, call the organization at a number you already know.</div>';
+  function renderPhones(d) {
+    $('lc-mary').innerHTML = `<div style="font-size:11px;color:#56655F;">10:31 · Incoming message check</div>` + maryView(d);
+    $('lc-linda').innerHTML = `<div style="font-size:11px;color:#56655F;">10:33 · SafeCompanion</div>` + lindaView(d);
+  }
+
+  function placeholderPhones() {
+    $('lc-mary').innerHTML = `<div style="margin-top:auto;font-size:13px;color:#56655F;text-align:center;">Mary’s screen will appear here after a check.</div>`;
+    $('lc-linda').innerHTML = `<div style="margin-top:auto;font-size:13px;color:#56655F;text-align:center;">Linda’s screen will appear here after a check.</div>`;
+  }
+
+  function renderSummary(d) {
+    const signs = d.signs.length ? d.signs.map(s => LABEL[s] || s).join(', ') : 'none';
+    const r = { low:['#E1F3E8','#1E7A46','Low risk'], medium:['#FDF0DA','#8A5206','Medium risk'], high:['#FDE8E6','#B42318','High risk'] }[d.risk] || ['#FDF0DA','#8A5206','Medium risk'];
+    summary.innerHTML = box(r[0], r[1], `<div style="font-size:18px;font-weight:700;">${r[2]}</div>`) +
+      `<div style="margin-top:10px;font-size:15px;color:#15201C;"><b>Signs found:</b> ${esc(signs)}<br><b>Why:</b> ${esc(d.explanation)}</div>`;
   }
 
   async function check() {
     const text = ta.value.trim();
     if (!text) return;
-    btn.disabled = true;
-    btn.textContent = 'Checking…';
-    out.innerHTML = '<div style="font-size:15px;color:#56655F;">Checking…</div>';
+    btn.disabled = true; btn.textContent = 'Checking…';
+    status.textContent = 'Checking…'; summary.innerHTML = '';
     try {
-      const res = await fetch(API, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ text })
-      });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const res = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) });
       const data = await res.json();
-      showResult(data);
+      if (!res.ok || !Array.isArray(data.signs)) throw new Error('bad response');
+      status.textContent = '';
+      renderSummary(data);
+      renderPhones(data);
     } catch (e) {
-      showError('Live check is temporarily unavailable. Please use Demo mode, or try again later.');
+      status.innerHTML = '<span style="color:#8A5206;">Live check is temporarily unavailable. Please use the Demo below, or try again later.</span>';
+      placeholderPhones();
     } finally {
-      btn.textContent = 'Check';
-      refresh();
+      btn.textContent = 'Check'; refresh();
     }
   }
 
   ta.addEventListener('input', refresh);
   btn.addEventListener('click', check);
-  refresh();
+  placeholderPhones(); refresh();
 })();
 </script>
+
 </body>
 </html>
