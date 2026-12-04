@@ -21,7 +21,6 @@ export default async function handler(req, res) {
     body: JSON.stringify({
       model: 'claude-haiku-5-5',
       max_tokens: 300,
-      temperature: 0,
       system: SYSTEM,
       messages: [{ role: 'user', content: text }],
     }),
