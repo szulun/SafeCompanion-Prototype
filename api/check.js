@@ -27,7 +27,10 @@ export default async function handler(req, res) {
     }),
   });
 
-  if (!r.ok) return res.status(502).json({ error: 'model request failed', status: r.status });
+  if (!r.ok) {
+    const detail = await r.text();
+    return res.status(502).json({ error: 'model request failed', status: r.status, detail });
+  }
   const data = await r.json();
   try {
     res.status(200).json(JSON.parse(data.content[0].text));
